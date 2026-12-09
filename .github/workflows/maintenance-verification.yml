@@ -1,0 +1,59 @@
+name: Maintenance verification
+on:
+  push:
+    branches: [test/maintenance-verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare vendored artifacts to pinned npm distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/maintenance/oss-foundation
+          git cat-file -e a6ca2d79f0f850b764fbc56e71c0985aa94ba2ea^{commit}
+          mkdir -p "$RUNNER_TEMP/zentree-provenance"
+          cd "$RUNNER_TEMP/zentree-provenance"
+          npm pack --ignore-scripts --silent @xenova/transformers@2.17.2
+          npm pack --ignore-scripts --silent onnxruntime-web@1.14.0
+          npm pack --ignore-scripts --silent @huggingface/jinja@0.2.2
+          python "$GITHUB_WORKSPACE/tests/verify-vendor.py" "$GITHUB_WORKSPACE" "$PWD"
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assemble exact reviewed candidate locally (no merge or push)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/pull/4/head refs/heads/test/search-regression refs/heads/fix/pinned-group-guard
+          test "$(git rev-parse refs/remotes/origin/main)" = "79bcb6a34a7ea66cdb23d9575b170c040d6a2b71"
+          for sha in 69f0d1bf6e83f327c770175f14fd7179eb70c0ef 601286f562b49e8b15848fe75d812ff7bf8bb223 e054945a114d0ad22a997a864a38c4290783f66f; do git cat-file -e "$sha^{commit}"; done
+          mkdir -p "$RUNNER_TEMP/zentree-candidate"
+          git archive "79bcb6a34a7ea66cdb23d9575b170c040d6a2b71" | tar -x -C "$RUNNER_TEMP/zentree-candidate"
+          git show "69f0d1bf6e83f327c770175f14fd7179eb70c0ef:sidepanel.js" > "$RUNNER_TEMP/zentree-candidate/sidepanel.js"
+          git diff "79bcb6a34a7ea66cdb23d9575b170c040d6a2b71" "e054945a114d0ad22a997a864a38c4290783f66f" -- sidepanel.js | (cd "$RUNNER_TEMP/zentree-candidate" && git apply -)
+          git show "601286f562b49e8b15848fe75d812ff7bf8bb223:tests/search-regression.test.cjs" > "$RUNNER_TEMP/zentree-candidate/tests/search-regression.test.cjs"
+          git show "e054945a114d0ad22a997a864a38c4290783f66f:tests/pinned-group.test.cjs" > "$RUNNER_TEMP/zentree-candidate/tests/pinned-group.test.cjs"
+          node --check "$RUNNER_TEMP/zentree-candidate/sidepanel.js"
+          node --test "$RUNNER_TEMP/zentree-candidate/tests/"*.test.cjs
+      - name: Install isolated Chromium test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/zentree-tools" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/zentree-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test real Chromium extension page and native tab APIs
+        env:
+          NODE_PATH: ${{ runner.temp }}/zentree-tools/node_modules
+        run: node tests/chromium-maintenance.cjs "$RUNNER_TEMP/zentree-candidate"
