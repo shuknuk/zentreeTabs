@@ -89,6 +89,6 @@ If you'd like to try the source version, download or clone the repository, open 
 
 ## License
 
-Original ZenTree Tabs code and documentation are licensed under the [MIT License](LICENSE). Bundled dependencies, model artifacts, research data, and third-party assets retain their respective terms; see [third-party notices](THIRD_PARTY_NOTICES.md).
+Original ZenTree Tabs code and documentation are licensed under the [MIT License](LICENSE). Bundled dependencies, model artifacts, research data, and third-party assets retain their respective terms. Branding, icons and promotional media are not included in the MIT grant unless separately licensed. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute or [SECURITY.md](SECURITY.md) to report a security issue.

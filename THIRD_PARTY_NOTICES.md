@@ -10,7 +10,17 @@ The root MIT license covers original ZenTree Tabs code and documentation to the 
 | ONNX Runtime Web and common, including the two WASM binaries in `lib/` | The JS bundle embeds an ONNX Runtime Web 1.14.0 copyright banner; upstream package pins that release | [MIT](licenses/ONNXRUNTIME-MIT.txt), [upstream third-party notices](licenses/ONNXRUNTIME-THIRD-PARTY.txt) |
 | @huggingface/jinja | Present in the JS bundle; Transformers.js 2.17.2 [upstream lockfile](https://github.com/huggingface/transformers.js/blob/2.17.2/package-lock.json) pins 0.2.2 | [MIT](licenses/HUGGINGFACE-JINJA-MIT.txt); [upstream repository](https://github.com/huggingface/huggingface.js) |
 
-The included upstream texts are copied from the cited Transformers.js 2.17.2 and ONNX Runtime 1.14.0 sources and the Hugging Face JS repository. The version evidence above is not a byte-for-byte provenance attestation. Before shipping a new package, compare the vendored JS/WASM against the exact upstream distribution, confirm the Jinja version and all transitive notices, document any modifications, and retain these notices in the distributable ZIP. If origin cannot be established, replace the artifacts with verified pinned distributions and retest. The upstream ONNX Runtime notice file covers more components than may actually be present in the browser build.
+### Verified artifact provenance (2026-12-09)
+
+The vendored artifacts at main commit `79bcb6a34a7ea66cdb23d9575b170c040d6a2b71` were compared byte-for-byte with pinned official npm archives in [GitHub Actions run 48358979992](https://github.com/shuknuk/zentreeTabs/actions/runs/48358979992).
+
+| Local file | Exact upstream match | SHA-256 |
+| --- | --- | --- |
+| `lib/transformers.js` | `@xenova/transformers@2.17.2/dist/transformers.min.js` | `bcf7cf304e51f470ed59409622b9d6ffbad80dfcf5baf6a40c919e4b9c4ff812` |
+| `lib/ort-wasm.wasm` | Transformers.js 2.17.2 and ONNX Runtime Web 1.14.0 | `bbdcb6b3c7d294577d806077630460be4e13ca35a345acb5e81188e9649fa74a` |
+| `lib/ort-wasm-simd.wasm` | Transformers.js 2.17.2 and ONNX Runtime Web 1.14.0 | `9bd07bababc65f53d061f457233eeae501be7ceb8a2adb9eef52d87fe776d865` |
+
+The included Transformers.js and Jinja license texts also matched their npm archives (Jinja 0.2.2). ONNX Runtime Web's npm archive omitted license and notice files, so both included texts were compared with the official [v1.14.0 license](https://github.com/microsoft/onnxruntime/blob/v1.14.0/LICENSE) and [third-party notices](https://github.com/microsoft/onnxruntime/blob/v1.14.0/ThirdPartyNotices.txt); both matched. The upstream ONNX notice file is intentionally retained in full even where some listed components are not in the browser build. The overall Actions job reported failure due to a subsequent Git command run from the wrong working directory, not an artifact or license comparison failure. Retain these license and notice files in any distributable ZIP.
 
 ## Model downloaded at runtime
 
@@ -22,4 +32,4 @@ The training scripts reference [TREC 2012 Session Track](https://trec.nist.gov/d
 
 ## Other assets
 
-Third-party names, site favicons, and third-party content visible in demos or screenshots retain their respective rights. Confirm asset provenance and any additional attribution before redistribution. Contributions must be made by people authorized to license their changes under the project's terms.
+The root MIT grant applies to original project code and documentation, not to third-party material. Third-party names, site favicons, and third-party content visible in demos or screenshots retain their respective rights. The website loads DM Sans and Space Mono from Google Fonts; font files are not bundled in the extension. Media under `public/` and `docs/assets/`, demo videos/GIFs, and branding/icon artwork are excluded from the MIT grant unless their ownership and licensing are established separately. Verify asset provenance before redistributing those files; do not include promotional media in the extension package. Contributions must be made by people authorized to license their changes under the project's terms. The public main history at audit time contained 90 commits attributed to shuknuk; attribution alone does not establish legal ownership of all content.
