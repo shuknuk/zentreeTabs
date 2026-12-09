@@ -49,7 +49,7 @@ I built this because I wanted the organizational flow and aesthetic of browsers 
   - **Smart Clustering**: Uses the `all-MiniLM-L6-v2` model to group related tabs across different domains.
   - **Deterministic Labeling**: Generates concise, predictable group names (e.g., "Cookie Research").
   - **Configurable Threshold**: Set minimum tabs (2-5) before auto-grouping same domains.
-  - **100% Local**: No API keys, no tracking. Everything runs on your device via WASM.
+  - **Local inference**: Semantic grouping runs on your device via WASM. Initial model retrieval may require a network connection; see [Privacy](PRIVACY.md).
 - **Theming**:
   - Comes with 9 themes: Cream (Default), Mist, Sage, Blush, Sand, Lavendar, Seaform, Stone, and AMOLED
   - AMOLED theme features pure black background optimized for OLED displays
@@ -71,7 +71,7 @@ The extension is now available on the **Chrome Web Store**:
 
 ### Manual Installation (Developer Mode)
 
-If you'd like to try out the upcoming features before they hit the store:
+If you'd like to try the source version, download or clone the repository, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**. Select the repository root. The source version may differ from the Chrome Web Store version.
 
 ## Good to Know
 
@@ -89,4 +89,6 @@ If you'd like to try out the upcoming features before they hit the store:
 
 ## License
 
-[MIT](LICENSE)
+Original ZenTree Tabs code and documentation are licensed under the [MIT License](LICENSE). Bundled dependencies, model artifacts, research data, and third-party assets retain their respective terms; see [third-party notices](THIRD_PARTY_NOTICES.md).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute or [SECURITY.md](SECURITY.md) to report a security issue.
