@@ -446,6 +446,29 @@ function renderTree(groupsMap) {
   }
 }
 
+// Pinned tabs cannot participate in native Chrome tab groups. Check live
+// state instead of a potentially stale tree snapshot, and never unpin a tab
+// implicitly. Return null if the user needs to adjust the selection first.
+async function groupUnpinnedTabs(tabIds, groupId) {
+  const ids = [...new Set(tabIds)];
+  if (!ids.length) return null;
+
+  const currentTabs = await chrome.tabs.query({ currentWindow: true });
+  const byId = new Map(currentTabs.map(tab => [tab.id, tab]));
+  if (ids.some(id => !byId.has(id))) {
+    alert("Some selected tabs are no longer in this window. Please select them again.");
+    return null;
+  }
+  if (ids.some(id => byId.get(id).pinned)) {
+    alert("Pinned tabs cannot be grouped. Unpin them first or select only unpinned tabs.");
+    return null;
+  }
+
+  const options = { tabIds: ids };
+  if (groupId !== undefined) options.groupId = groupId;
+  return chrome.tabs.group(options);
+}
+
 function createGroupNode(group, bucketTabIds) {
   const container = document.createElement("div");
   container.className = "group-node";
@@ -485,10 +508,7 @@ function createGroupNode(group, bucketTabIds) {
       try {
         // Group the dragged tab into this group
         // Note: This effectively "moves" it to the group visually.
-        await chrome.tabs.group({
-          tabIds: [draggedTabId],
-          groupId: group.id,
-        });
+        await groupUnpinnedTabs([draggedTabId], group.id);
       } catch (err) {
         console.error("Failed to add tab to group:", err);
       }
@@ -2516,7 +2536,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (selectedTabs.size > 0) {
         const tabIds = Array.from(selectedTabs);
         try {
-          const group = await chrome.tabs.group({ tabIds });
+          const group = await groupUnpinnedTabs(tabIds);
+          if (group === null) return;
           const groupTitle = prompt("Enter group name (optional):");
           if (groupTitle) {
             await chrome.tabGroups.update(group, { title: groupTitle });
