@@ -2497,25 +2497,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const groupSelectedBtn = document.getElementById("group-selected-btn");
   const clearSelectionBtn = document.getElementById("clear-selection-btn");
 
-  // Update selection toolbar visibility and count
+  // Update selection toolbar visibility and count. A new selection must
+  // cancel any pending hide from the previous selection.
+  let selectionHideTimer = null;
   function updateSelectionToolbar() {
+    if (selectionHideTimer !== null) {
+      clearTimeout(selectionHideTimer);
+      selectionHideTimer = null;
+    }
     if (selectedTabs.size > 0) {
       if (selectionToolbar.classList.contains("hidden")) {
         selectionToolbar.classList.remove("hidden");
         selectionToolbar.classList.add("fade-out");
         requestAnimationFrame(() => {
-          selectionToolbar.classList.remove("fade-out");
+          if (selectedTabs.size > 0) selectionToolbar.classList.remove("fade-out");
         });
+      } else {
+        selectionToolbar.classList.remove("fade-out");
       }
       selectionCount.textContent = `${selectedTabs.size} selected`;
-    } else {
-      if (!selectionToolbar.classList.contains("hidden")) {
-        selectionToolbar.classList.add("fade-out");
-        setTimeout(() => {
+    } else if (!selectionToolbar.classList.contains("hidden")) {
+      selectionToolbar.classList.add("fade-out");
+      selectionHideTimer = setTimeout(() => {
+        selectionHideTimer = null;
+        if (selectedTabs.size === 0) {
           selectionToolbar.classList.add("hidden");
           selectionToolbar.classList.remove("fade-out");
-        }, 300);
-      }
+        }
+      }, 300);
     }
   }
 
