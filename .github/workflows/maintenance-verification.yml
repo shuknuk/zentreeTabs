@@ -46,14 +46,15 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin refs/pull/4/head refs/heads/test/search-regression refs/heads/fix/pinned-group-guard
-          test "$(git rev-parse refs/remotes/origin/main)" = "79bcb6a34a7ea66cdb23d9575b170c040d6a2b71"
-          for sha in 69f0d1bf6e83f327c770175f14fd7179eb70c0ef 601286f562b49e8b15848fe75d812ff7bf8bb223 e054945a114d0ad22a997a864a38c4290783f66f; do git cat-file -e "$sha^{commit}"; done
+          test "$(git rev-parse refs/remotes/origin/main)" = "a8c287703cf8b8de575df1f726addb348587a217"
+          git diff --exit-code 79bcb6a34a7ea66cdb23d9575b170c040d6a2b71 a8c287703cf8b8de575df1f726addb348587a217 -- sidepanel.js manifest.json lib/
+          for sha in 69f0d1bf6e83f327c770175f14fd7179eb70c0ef 601286f562b49e8b15848fe75d812ff7bf8bb223 c0988a588bbb170e3767d1a4b3d2d209527c84d3; do git cat-file -e "$sha^{commit}"; done
           mkdir -p "$RUNNER_TEMP/zentree-candidate"
-          git archive "79bcb6a34a7ea66cdb23d9575b170c040d6a2b71" | tar -x -C "$RUNNER_TEMP/zentree-candidate"
+          git archive "a8c287703cf8b8de575df1f726addb348587a217" | tar -x -C "$RUNNER_TEMP/zentree-candidate"
           git show "69f0d1bf6e83f327c770175f14fd7179eb70c0ef:sidepanel.js" > "$RUNNER_TEMP/zentree-candidate/sidepanel.js"
-          git diff "79bcb6a34a7ea66cdb23d9575b170c040d6a2b71" "e054945a114d0ad22a997a864a38c4290783f66f" -- sidepanel.js | (cd "$RUNNER_TEMP/zentree-candidate" && git apply -)
+          git diff "79bcb6a34a7ea66cdb23d9575b170c040d6a2b71" "c0988a588bbb170e3767d1a4b3d2d209527c84d3" -- sidepanel.js | (cd "$RUNNER_TEMP/zentree-candidate" && git apply -)
           git show "601286f562b49e8b15848fe75d812ff7bf8bb223:tests/search-regression.test.cjs" > "$RUNNER_TEMP/zentree-candidate/tests/search-regression.test.cjs"
-          git show "e054945a114d0ad22a997a864a38c4290783f66f:tests/pinned-group.test.cjs" > "$RUNNER_TEMP/zentree-candidate/tests/pinned-group.test.cjs"
+          git show "c0988a588bbb170e3767d1a4b3d2d209527c84d3:tests/pinned-group.test.cjs" > "$RUNNER_TEMP/zentree-candidate/tests/pinned-group.test.cjs"
           node --check "$RUNNER_TEMP/zentree-candidate/sidepanel.js"
           node --test "$RUNNER_TEMP/zentree-candidate/tests/"*.test.cjs
       - name: Install isolated Chromium test dependency
