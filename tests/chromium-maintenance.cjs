@@ -36,8 +36,18 @@ async function main(){
       }
       return tabs;
     },url);
+    // MV3 extension CSP disallows the string evaluation used internally by
+    // Playwright waitForFunction. Poll direct CDP evaluations from Node instead.
+    async function waitFor(fn, arg){
+      const deadline=Date.now()+15000;
+      while(Date.now()<deadline){
+        if(await panel.evaluate(fn,arg))return;
+        await new Promise(resolve=>setTimeout(resolve,100));
+      }
+      throw new Error('Condition did not become true: '+fn.toString());
+    }
     const row=n=>panel.locator('.tab-tree-node[data-tab-id="'+ids[n]+'"]');
-    const waitForTitle=async n=>panel.waitForFunction(id=>{
+    const waitForTitle=async n=>waitFor(id=>{
       const item=document.querySelector('.tab-tree-node[data-tab-id="'+id+'"] .tab-title');
       return item && item.textContent.startsWith('ZT-');
     },ids[n]);
@@ -64,7 +74,7 @@ async function main(){
     console.log('PASS empty search reset');
     await search.fill('ZT-Docs');
     await panel.evaluate(g=>chrome.tabGroups.update(g,{title:'ZT Renamed',collapsed:true}),g);
-    await panel.waitForFunction(()=>currentGroupsMap && Array.from(currentGroupsMap.values()).some(g=>g.title==='ZT Renamed' && g.collapsed));
+    await waitFor(()=>currentGroupsMap && Array.from(currentGroupsMap.values()).some(g=>g.title==='ZT Renamed' && g.collapsed));
     await search.fill('');
     await group('ZT Renamed').waitFor();
     assert.equal(await group('ZT Renamed').locator('.group-body.collapsed').count(),1);
@@ -75,7 +85,6 @@ async function main(){
     await row('Pinned').locator('.tab-item').first().click({modifiers:['Control']});
     await row('Other').locator('.tab-item').first().click({modifiers:['Control']});
     await panel.locator('#group-selected-btn').click();
-    await panel.waitForFunction(()=>true);
     for(let i=0;i<50 && !dialogs.some(x=>x.includes('Pinned tabs'));i++)await new Promise(r=>setTimeout(r,100));
     assert.ok(dialogs.some(x=>x.includes('Pinned tabs')),'Expected pinned warning');
     const after=await panel.evaluate(async ids=>({pinned:await chrome.tabs.get(ids.Pinned),other:await chrome.tabs.get(ids.Other)}),ids);
@@ -85,7 +94,7 @@ async function main(){
     await row('Home').locator('.tab-item').first().click({modifiers:['Control']});
     await row('Other').locator('.tab-item').first().click({modifiers:['Control']});
     await panel.locator('#group-selected-btn').click();
-    await panel.waitForFunction(async ids=>{const a=await chrome.tabs.get(ids.Home),b=await chrome.tabs.get(ids.Other);return a.groupId!==-1&&a.groupId===b.groupId},ids);
+    await waitFor(async ids=>{const a=await chrome.tabs.get(ids.Home),b=await chrome.tabs.get(ids.Other);return a.groupId!==-1&&a.groupId===b.groupId},ids);
     console.log('PASS real unpinned selection grouped');
     assert.deepEqual(pageErrors,[]);
     console.log('PASS no uncaught extension page exceptions');
