@@ -28,10 +28,11 @@ jobs:
           curl --fail --silent --show-error --location https://raw.githubusercontent.com/microsoft/onnxruntime/v1.14.0/LICENSE -o onnxruntime-tag-LICENSE
           curl --fail --silent --show-error --location https://raw.githubusercontent.com/microsoft/onnxruntime/v1.14.0/ThirdPartyNotices.txt -o onnxruntime-tag-ThirdPartyNotices.txt
           python "$GITHUB_WORKSPACE/tests/verify-vendor.py" "$GITHUB_WORKSPACE" "$PWD"
+          cd "$GITHUB_WORKSPACE"
           echo "Commit author names (no email addresses):"
           git shortlog -sn 79bcb6a34a7ea66cdb23d9575b170c040d6a2b71
           echo "Asset inventory:"
-          git ls-tree -r --name-only 79bcb6a34a7ea66cdb23d9575b170c040d6a2b71 -- icons public docs | head -100
+          git ls-tree -r --name-only 79bcb6a34a7ea66cdb23d9575b170c040d6a2b71 -- icons public docs | sed -n '1,100p'
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
