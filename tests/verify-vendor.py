@@ -36,6 +36,15 @@ for label, archive, path in [
 ]:
     keys = [k for k in archive if k.lower() in ("package/license", "package/license.txt", "package/license.md")]
     print(label, "license candidates", keys)
+    if not keys and label == "ONNX Runtime":
+        # The npm package omits the license. Compare the official version tag instead.
+        norm = lambda b: b.replace(b"\r\n",b"\n").strip()
+        match = norm((packs/"onnxruntime-tag-LICENSE").read_bytes()) == norm(branch_license(path))
+        notices_match = norm((packs/"onnxruntime-tag-ThirdPartyNotices.txt").read_bytes()) == norm(branch_license("licenses/ONNXRUNTIME-THIRD-PARTY.txt"))
+        print("ONNX Runtime official v1.14.0 source license match:", match)
+        print("ONNX Runtime official v1.14.0 source third-party notices match:", notices_match)
+        if not match or not notices_match: failures.append("ONNX source license or notices differ from draft")
+        continue
     if not keys:
         failures.append(label+" license absent from npm archive; investigate")
         continue
