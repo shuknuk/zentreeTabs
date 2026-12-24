@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [3.1.1] - Release candidate
+
+- Clearing tab search restores native groups, including groups renamed or collapsed during a search. Thanks to [GiladKingsley](https://github.com/shuknuk/zentreeTabs/pull/4) for the fix.
+- Manual grouping checks the live window first. Pinned tabs and tabs that have left the window cancel the action without changing the selection's group membership.
+- The selection toolbar stays visible when you clear a selection and immediately make another.
+- No changes to extension permissions. AI grouping and automatic grouping are unchanged.
+
 ## [3.1.0] - 2026-02-16
 
 ### 🎨 New Theme
