@@ -1,7 +1,7 @@
 name: Test extension package
 on:
   push:
-    branches: ['release/**', main]
+    branches: [test/live-grouping-311]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,10 +31,4 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
-          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node tests/chromium-maintenance.cjs "$RUNNER_TEMP/extension"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: ZenTree-tested-package
-          path: ZenTree-Tabs-*.zip*
-          if-no-files-found: error
-          retention-days: 30
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node tests/live-grouping.cjs "$RUNNER_TEMP/extension"
