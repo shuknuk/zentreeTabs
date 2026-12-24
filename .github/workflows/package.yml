@@ -1,0 +1,40 @@
+name: Test extension package
+on:
+  push:
+    branches: ['release/**', main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check source and unit tests
+        run: |
+          for file in sidepanel.js background.js worker/*.js; do node --check "$file"; done
+          node --test tests/*.test.cjs
+      - name: Build and inspect the candidate
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          archive="ZenTree-Tabs-$version.zip"
+          git archive --format=zip -o "$archive" HEAD -- manifest.json sidepanel.js sidepanel.html background.js style.css worker/ai-worker.js worker/grouping.js icons/logo.svg icons/icon-{16,48,128}.png lib/transformers.js lib/ort-wasm{,-simd}.wasm LICENSE licenses THIRD_PARTY_NOTICES.md PRIVACY.md
+          unzip "$archive" -d "$RUNNER_TEMP/extension"
+          cd "$RUNNER_TEMP/extension"
+          for file in manifest.json sidepanel.js sidepanel.html background.js style.css worker/ai-worker.js worker/grouping.js icons/logo.svg icons/icon-{16,48,128}.png lib/transformers.js lib/ort-wasm{,-simd}.wasm LICENSE licenses/*.txt THIRD_PARTY_NOTICES.md PRIVACY.md; do test -s "$file"; done
+          cd "$GITHUB_WORKSPACE"
+          sha256sum "$archive" | tee "$archive.sha256"
+      - name: Run Chromium against the extracted ZIP
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node tests/chromium-maintenance.cjs "$RUNNER_TEMP/extension"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ZenTree-tested-package
+          path: ZenTree-Tabs-*.zip*
+          if-no-files-found: error
+          retention-days: 30

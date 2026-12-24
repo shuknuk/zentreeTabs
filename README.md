@@ -40,7 +40,7 @@ I built this because I wanted the organizational flow and aesthetic of browsers 
   </div>
 - **Native Group Sync**: Chrome Tab Groups show up as folders. Collapsing a folder in the sidebar collapses the actual group in the top strip (and vice versa).
 - **Drag & Drop**: Smooth HTML5 drag-and-drop to reorder tabs or change the nesting hierarchy. You can also drag tabs directly into Group Headers.
-- **Multi-Select**: Use `Ctrl/Cmd + Click` or `Shift + Click` to select multiple tabs for batch closing or grouping.
+- **Multi-Select**: Use `Ctrl/Cmd + Click` or `Shift + Click` to select multiple tabs for batch closing or grouping. Unpin tabs before grouping them. If the selection includes a pinned tab, the entire action is cancelled.
 - **Enhanced Context Menu**: Right-click any tab for quick actions:
   - Duplicate, reload, or mute/unmute tabs
   - Smart edge detection ensures menu stays visible on screen
@@ -66,8 +66,7 @@ The extension is now available on the **Chrome Web Store**:
 [**Get ZenTree Tabs on Chrome Web Store**](https://chromewebstore.google.com/detail/oehbeeknkkjggpkojibjhmkklgodpdbd?utm_source=item-share-cb)
 
 > [!NOTE]  
-> The current store version is **v2.1.0**.  
-> **v3.1** (with local AI grouping, AMOLED theme, configurable thresholds, and enhanced context menu) is currently pending review and is coming soon!
+> The store listing above shows the published version. See [the changelog](CHANGELOG.md) for changes in the development build.
 
 ### Manual Installation (Developer Mode)
 
