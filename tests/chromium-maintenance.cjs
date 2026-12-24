@@ -96,6 +96,28 @@ async function main(){
     await panel.locator('#group-selected-btn').click();
     await waitFor(async ids=>{const a=await chrome.tabs.get(ids.Home),b=await chrome.tabs.get(ids.Other);return a.groupId!==-1&&a.groupId===b.groupId},ids);
     console.log('PASS real unpinned selection grouped');
+    const extra=await panel.evaluate(async url=>{
+      const w=await chrome.windows.create({url:url+'/Elsewhere',focused:false});
+      return {window:w.id,tab:w.tabs[0].id};
+    },url);
+    for(const term of ['ZT-Docs','/Research','nothing-matches-123']){
+      await search.fill(term);
+      assert.equal(await panel.locator('[data-tab-id="'+extra.tab+'"]').count(),0);
+      await search.fill('');
+      await group('ZT Renamed').waitFor();
+      for(const n of Object.keys(ids))assert.equal(await row(n).count(),1);
+    }
+    assert.equal(await panel.evaluate(id=>groupUnpinnedTabs([id]),extra.tab),null);
+    assert.equal(await panel.evaluate(async id=>(await chrome.tabs.get(id)).groupId,extra.tab),-1);
+    await panel.evaluate(id=>chrome.windows.remove(id),extra.window);
+    console.log('PASS repeated searches and second-window isolation');
+    await panel.evaluate(async id=>{await chrome.tabs.update(id,{pinned:false});},ids.Pinned);
+    await waitFor(async id=>!(await chrome.tabs.get(id)).pinned,ids.Pinned);
+    await panel.reload();
+    await group('ZT Renamed').waitFor();
+    await row('Pinned').locator('.tab-item').first().dragTo(group('ZT Renamed').locator('.group-header').first());
+    await waitFor(async ([id,g])=>(await chrome.tabs.get(id)).groupId===g,[ids.Pinned,g]);
+    console.log('PASS reload, unpin and drag into group');
     assert.deepEqual(pageErrors,[]);
     console.log('PASS no uncaught extension page exceptions');
   }finally{if(context)await context.close();server.close();fs.rmSync(profile,{recursive:true,force:true});}
