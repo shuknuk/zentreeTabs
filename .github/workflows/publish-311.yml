@@ -1,0 +1,42 @@
+name: Publish verified ZenTree 3.1.1
+on:
+  push:
+    branches: [release-publish/v3.1.1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'shuknuk/zentreeTabs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: shuknuk/zentreeTabs
+      TARGET: 44b58755c4235e6551ef0f0857088e5a1330ff5a
+    steps:
+      - name: Verify successful build and exact archive
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq '.sha')" = "$TARGET"
+          test "$(gh run view 51663290492 --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = "success $TARGET"
+          gh run download 51663290492 -n ZenTree-tested-package
+          echo '36399202d9ed34add697b117adacb268476d927832cd6a1fde3519cb766ce68e  ZenTree-Tabs-3.1.1.zip' > ZenTree-Tabs-3.1.1.zip.sha256
+          sha256sum -c ZenTree-Tabs-3.1.1.zip.sha256
+          unzip -tq ZenTree-Tabs-3.1.1.zip
+          test "$(unzip -p ZenTree-Tabs-3.1.1.zip manifest.json | jq -r .version)" = 3.1.1
+      - name: Create versioned release without overwriting existing tags
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/git/matching-refs/tags/v3.1.1 --jq '[.[] | select(.ref=="refs/tags/v3.1.1")] | length')" = 0
+          cat > notes.md <<'NOTES'
+          Clearing search restores tab groups, even after a group is renamed or collapsed. Thanks to @GiladKingsley for the fix in #4.
+
+          Manual grouping now checks for pinned tabs and tabs that have left the window before making changes. The selection toolbar stays visible after a quick clear and reselect. No new extension permissions.
+
+          **Install manually** by downloading `ZenTree-Tabs-3.1.1.zip`, extracting it, then choosing **Load unpacked** in Developer mode at `chrome://extensions`. Select the folder containing manifest.json. The source archives below include development files.
+
+          [Package tests](https://github.com/shuknuk/zentreeTabs/actions/runs/51663290492) · [AI grouping checks](https://github.com/shuknuk/zentreeTabs/actions/runs/51667508492)
+          NOTES
+          gh release create v3.1.1 --target "$TARGET" --title 'ZenTree Tabs 3.1.1' --notes-file notes.md ZenTree-Tabs-3.1.1.zip ZenTree-Tabs-3.1.1.zip.sha256
+          gh release view v3.1.1 --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'
